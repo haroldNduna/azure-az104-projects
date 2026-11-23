@@ -1,0 +1,17 @@
+#cloud-config
+# =============================================================================
+# Project 07 - cloud-init for vm-router (the hub "switchboard")
+# Paste the WHOLE file into the "Custom data" box when creating vm-router.
+# Runs ONCE, at first boot.
+#
+# Turns on IP forwarding INSIDE Linux, so the VM passes on packets that are
+# addressed to other machines (spoke1 <-> spoke2). Azure must ALSO allow it:
+# enable "IP forwarding" on the VM's network interface (Step 13).
+# Plain ASCII only.
+# =============================================================================
+write_files:
+  - path: /etc/sysctl.d/99-ip-forward.conf
+    content: |
+      net.ipv4.ip_forward = 1
+runcmd:
+  - sysctl --system
