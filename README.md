@@ -25,7 +25,7 @@ Projects are numbered in the order they are built. From Project 04 onwards they 
 
 | # | Project | Difficulty | AZ-104 Domain | Security+ Domains | Status |
 |---|---------|------------|---------------|-------------------|--------|
-| 01 | [Resource Groups & Tags](./project%201%20-%20Resouce%20Groups%20and%20Tags/) | ⭐ | Manage subscriptions & resources | 3.0, 5.0 | ✅ Complete |
+| 01 | [Resource Groups & Tags](./project%201%20-%20Resource%20Groups%20and%20Tags/) | ⭐ | Manage subscriptions & resources | 3.0, 5.0 | ✅ Complete |
 | 02 | [Azure Storage Account](./project%202%20-%20Storage%20Account/) | ⭐⭐ | Manage storage | 2.0, 4.0, 5.0 | ✅ Complete |
 | 03 | [Virtual Network & Subnets](./project%203%20-%20Virtual%20Network%20%28VNet%29%20with%20Subnets/) | ⭐⭐ | Manage networking | 2.0 | ✅ Complete |
 | 04 | [Network Security Groups](./project%204%20-%20Network%20Security%20Groups/) | ⭐⭐⭐ | Implement and manage virtual networking | 2.0, 3.0 | ✅ Complete |
