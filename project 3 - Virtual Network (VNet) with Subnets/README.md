@@ -19,7 +19,7 @@ As a security-conscious cloud professional, I've aligned this project with CompT
 
 ## Architecture
 
-![Architecture diagram](architecture-diagram.png)
+![Architecture diagram](project-03-architecture-diagram.png)
 
 | Component | Name | Address range | Purpose |
 |---|---|---|---|

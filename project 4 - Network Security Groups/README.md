@@ -42,7 +42,7 @@ As a security-conscious cloud professional with an on-premises systems administr
 
 ## Architecture
 
-![Architecture diagram](architecture-diagram.png)
+![Architecture diagram](project%204%20architecture%20diagram.drawio.png)
 
 | Component | Name | Address range | On-premises equivalent |
 |---|---|---|---|

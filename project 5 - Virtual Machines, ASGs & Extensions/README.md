@@ -50,7 +50,7 @@ vm-web2 (no ASG, same subnet) ──8080──▶ vm-app (asg-app)   ✖ BLOCKED
 
 ## Architecture
 
-![Architecture diagram](architecture-diagram.png)
+![Architecture diagram](project-05-architecture-diagram.png)
 
 | Component | Name | Details |
 |---|---|---|
