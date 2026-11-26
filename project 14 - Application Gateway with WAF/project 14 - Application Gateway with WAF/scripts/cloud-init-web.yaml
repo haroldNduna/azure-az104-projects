@@ -1,0 +1,30 @@
+#cloud-config
+# =============================================================================
+# Project 14 - cloud-init for vm-images and vm-api (the same file for both)
+# Paste the WHOLE file into the "Custom data" box when creating each VM.
+#
+# Starts a tiny web server on TCP 80 (Python - already in Ubuntu, so no
+# internet is needed in the private subnet) serving three pages:
+#   /          -> home page
+#   /images/   -> "Images service"
+#   /api/      -> "API service"
+# Every page shows the VM's name, so you can SEE which backend the
+# Application Gateway sent you to.
+# Plain ASCII only.
+# =============================================================================
+write_files:
+  - path: /etc/systemd/system/lab-web.service
+    content: |
+      [Unit]
+      Description=AZ-104 Project 14 test web server on TCP 80
+      After=network-online.target
+      [Service]
+      ExecStart=/usr/bin/python3 -m http.server 80 --directory /srv/www
+      Restart=always
+      [Install]
+      WantedBy=multi-user.target
+runcmd:
+  - mkdir -p /srv/www/images /srv/www/api
+  - [ sh, -c, 'H=$(hostname); printf "<h1>Home page</h1><p>Served by: %s</p>\n" "$H" > /srv/www/index.html; printf "<h1>Images service</h1><p>Served by: %s</p>\n" "$H" > /srv/www/images/index.html; printf "<h1>API service</h1><p>Served by: %s</p>\n" "$H" > /srv/www/api/index.html' ]
+  - systemctl daemon-reload
+  - systemctl enable --now lab-web.service

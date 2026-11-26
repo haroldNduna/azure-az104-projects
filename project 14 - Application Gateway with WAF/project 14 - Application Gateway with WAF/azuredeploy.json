@@ -1,0 +1,552 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "_generator": {
+      "name": "bicep",
+      "version": "0.49.2.45890",
+      "templateHash": "18101302669010446519"
+    }
+  },
+  "parameters": {
+    "location": {
+      "type": "string",
+      "defaultValue": "[resourceGroup().location]",
+      "metadata": {
+        "description": "Azure region."
+      }
+    },
+    "vmSize": {
+      "type": "string",
+      "defaultValue": "Standard_D2s_v3",
+      "metadata": {
+        "description": "VM size for both web servers."
+      }
+    },
+    "vmZone": {
+      "type": "string",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Availability zone for the VMs (\"\" = no zone). Some sizes in East US 2 need a zone."
+      }
+    },
+    "adminUsername": {
+      "type": "string",
+      "defaultValue": "azureuser",
+      "metadata": {
+        "description": "Admin username."
+      }
+    },
+    "adminPublicKey": {
+      "type": "securestring",
+      "metadata": {
+        "description": "SSH public key (contents of ~/.ssh/id_rsa.pub)."
+      }
+    },
+    "wafMode": {
+      "type": "string",
+      "defaultValue": "Prevention",
+      "allowedValues": [
+        "Prevention",
+        "Detection"
+      ],
+      "metadata": {
+        "description": "WAF mode: Prevention blocks attacks, Detection only logs them."
+      }
+    },
+    "shutdownTime": {
+      "type": "string",
+      "defaultValue": "2200",
+      "metadata": {
+        "description": "Daily auto-shutdown time (24h)."
+      }
+    },
+    "timeZoneId": {
+      "type": "string",
+      "defaultValue": "Central European Standard Time",
+      "metadata": {
+        "description": "Time zone for auto-shutdown."
+      }
+    },
+    "tags": {
+      "type": "object",
+      "defaultValue": {
+        "Environment": "Lab",
+        "CostCenter": "IT-Services",
+        "Owner": "Harold Nduna",
+        "Project": "AZ104-Project14"
+      },
+      "metadata": {
+        "description": "Tags applied to every resource."
+      }
+    }
+  },
+  "variables": {
+    "$fxv#0": "I2Nsb3VkLWNvbmZpZwojID09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09CiMgUHJvamVjdCAxNCAtIGNsb3VkLWluaXQgZm9yIHZtLWltYWdlcyBhbmQgdm0tYXBpICh0aGUgc2FtZSBmaWxlIGZvciBib3RoKQojIFBhc3RlIHRoZSBXSE9MRSBmaWxlIGludG8gdGhlICJDdXN0b20gZGF0YSIgYm94IHdoZW4gY3JlYXRpbmcgZWFjaCBWTS4KIwojIFN0YXJ0cyBhIHRpbnkgd2ViIHNlcnZlciBvbiBUQ1AgODAgKFB5dGhvbiAtIGFscmVhZHkgaW4gVWJ1bnR1LCBzbyBubwojIGludGVybmV0IGlzIG5lZWRlZCBpbiB0aGUgcHJpdmF0ZSBzdWJuZXQpIHNlcnZpbmcgdGhyZWUgcGFnZXM6CiMgICAvICAgICAgICAgIC0+IGhvbWUgcGFnZQojICAgL2ltYWdlcy8gICAtPiAiSW1hZ2VzIHNlcnZpY2UiCiMgICAvYXBpLyAgICAgIC0+ICJBUEkgc2VydmljZSIKIyBFdmVyeSBwYWdlIHNob3dzIHRoZSBWTSdzIG5hbWUsIHNvIHlvdSBjYW4gU0VFIHdoaWNoIGJhY2tlbmQgdGhlCiMgQXBwbGljYXRpb24gR2F0ZXdheSBzZW50IHlvdSB0by4KIyBQbGFpbiBBU0NJSSBvbmx5LgojID09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09CndyaXRlX2ZpbGVzOgogIC0gcGF0aDogL2V0Yy9zeXN0ZW1kL3N5c3RlbS9sYWItd2ViLnNlcnZpY2UKICAgIGNvbnRlbnQ6IHwKICAgICAgW1VuaXRdCiAgICAgIERlc2NyaXB0aW9uPUFaLTEwNCBQcm9qZWN0IDE0IHRlc3Qgd2ViIHNlcnZlciBvbiBUQ1AgODAKICAgICAgQWZ0ZXI9bmV0d29yay1vbmxpbmUudGFyZ2V0CiAgICAgIFtTZXJ2aWNlXQogICAgICBFeGVjU3RhcnQ9L3Vzci9iaW4vcHl0aG9uMyAtbSBodHRwLnNlcnZlciA4MCAtLWRpcmVjdG9yeSAvc3J2L3d3dwogICAgICBSZXN0YXJ0PWFsd2F5cwogICAgICBbSW5zdGFsbF0KICAgICAgV2FudGVkQnk9bXVsdGktdXNlci50YXJnZXQKcnVuY21kOgogIC0gbWtkaXIgLXAgL3Nydi93d3cvaW1hZ2VzIC9zcnYvd3d3L2FwaQogIC0gWyBzaCwgLWMsICdIPSQoaG9zdG5hbWUpOyBwcmludGYgIjxoMT5Ib21lIHBhZ2U8L2gxPjxwPlNlcnZlZCBieTogJXM8L3A+XG4iICIkSCIgPiAvc3J2L3d3dy9pbmRleC5odG1sOyBwcmludGYgIjxoMT5JbWFnZXMgc2VydmljZTwvaDE+PHA+U2VydmVkIGJ5OiAlczwvcD5cbiIgIiRIIiA+IC9zcnYvd3d3L2ltYWdlcy9pbmRleC5odG1sOyBwcmludGYgIjxoMT5BUEkgc2VydmljZTwvaDE+PHA+U2VydmVkIGJ5OiAlczwvcD5cbiIgIiRIIiA+IC9zcnYvd3d3L2FwaS9pbmRleC5odG1sJyBdCiAgLSBzeXN0ZW1jdGwgZGFlbW9uLXJlbG9hZAogIC0gc3lzdGVtY3RsIGVuYWJsZSAtLW5vdyBsYWItd2ViLnNlcnZpY2UK",
+    "agwName": "agw-p14",
+    "appGwSubnetPrefix": "10.14.0.0/24",
+    "isV6": "[endsWith(parameters('vmSize'), '_v6')]",
+    "appGwSubnetId": "[resourceId('Microsoft.Network/virtualNetworks/subnets', 'vnet-p14', 'snet-appgw')]",
+    "webSubnetId": "[resourceId('Microsoft.Network/virtualNetworks/subnets', 'vnet-p14', 'snet-web')]",
+    "vms": [
+      {
+        "name": "vm-images",
+        "ip": "10.14.1.4"
+      },
+      {
+        "name": "vm-api",
+        "ip": "10.14.1.5"
+      }
+    ],
+    "agwId": "[resourceId('Microsoft.Network/applicationGateways', variables('agwName'))]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Network/networkSecurityGroups",
+      "apiVersion": "2024-05-01",
+      "name": "nsg-web",
+      "location": "[parameters('location')]",
+      "tags": "[parameters('tags')]",
+      "properties": {
+        "securityRules": [
+          {
+            "name": "Allow-HTTP-From-AppGw",
+            "properties": {
+              "priority": 100,
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "sourceAddressPrefix": "[variables('appGwSubnetPrefix')]",
+              "sourcePortRange": "*",
+              "destinationAddressPrefix": "*",
+              "destinationPortRange": "80"
+            }
+          },
+          {
+            "name": "Deny-VNet-Inbound",
+            "properties": {
+              "priority": 4000,
+              "direction": "Inbound",
+              "access": "Deny",
+              "protocol": "*",
+              "sourceAddressPrefix": "VirtualNetwork",
+              "sourcePortRange": "*",
+              "destinationAddressPrefix": "*",
+              "destinationPortRange": "*"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Network/virtualNetworks",
+      "apiVersion": "2024-05-01",
+      "name": "vnet-p14",
+      "location": "[parameters('location')]",
+      "tags": "[parameters('tags')]",
+      "properties": {
+        "addressSpace": {
+          "addressPrefixes": [
+            "10.14.0.0/16"
+          ]
+        },
+        "subnets": [
+          {
+            "name": "snet-appgw",
+            "properties": {
+              "addressPrefix": "[variables('appGwSubnetPrefix')]"
+            }
+          },
+          {
+            "name": "snet-web",
+            "properties": {
+              "addressPrefix": "10.14.1.0/24",
+              "networkSecurityGroup": {
+                "id": "[resourceId('Microsoft.Network/networkSecurityGroups', 'nsg-web')]"
+              },
+              "defaultOutboundAccess": false
+            }
+          }
+        ]
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/networkSecurityGroups', 'nsg-web')]"
+      ]
+    },
+    {
+      "type": "Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolicies",
+      "apiVersion": "2024-05-01",
+      "name": "wafp-p14",
+      "location": "[parameters('location')]",
+      "tags": "[parameters('tags')]",
+      "properties": {
+        "policySettings": {
+          "state": "Enabled",
+          "mode": "[parameters('wafMode')]",
+          "requestBodyCheck": true,
+          "maxRequestBodySizeInKb": 128,
+          "fileUploadLimitInMb": 100
+        },
+        "managedRules": {
+          "managedRuleSets": [
+            {
+              "ruleSetType": "Microsoft_DefaultRuleSet",
+              "ruleSetVersion": "2.1"
+            }
+          ]
+        },
+        "customRules": [
+          {
+            "name": "BlockBadBot",
+            "priority": 10,
+            "ruleType": "MatchRule",
+            "action": "Block",
+            "state": "Enabled",
+            "matchConditions": [
+              {
+                "matchVariables": [
+                  {
+                    "variableName": "RequestHeaders",
+                    "selector": "User-Agent"
+                  }
+                ],
+                "operator": "Contains",
+                "negationConditon": false,
+                "transforms": [
+                  "Lowercase"
+                ],
+                "matchValues": [
+                  "badbot"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "copy": {
+        "name": "nics",
+        "count": "[length(variables('vms'))]"
+      },
+      "type": "Microsoft.Network/networkInterfaces",
+      "apiVersion": "2024-05-01",
+      "name": "[format('nic-{0}', variables('vms')[copyIndex()].name)]",
+      "location": "[parameters('location')]",
+      "tags": "[parameters('tags')]",
+      "properties": {
+        "ipConfigurations": [
+          {
+            "name": "ipconfig1",
+            "properties": {
+              "privateIPAllocationMethod": "Static",
+              "privateIPAddress": "[variables('vms')[copyIndex()].ip]",
+              "subnet": {
+                "id": "[variables('webSubnetId')]"
+              }
+            }
+          }
+        ]
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/virtualNetworks', 'vnet-p14')]"
+      ]
+    },
+    {
+      "copy": {
+        "name": "virtualMachines",
+        "count": "[length(variables('vms'))]"
+      },
+      "type": "Microsoft.Compute/virtualMachines",
+      "apiVersion": "2024-07-01",
+      "name": "[variables('vms')[copyIndex()].name]",
+      "location": "[parameters('location')]",
+      "tags": "[parameters('tags')]",
+      "zones": "[if(empty(parameters('vmZone')), null(), createArray(parameters('vmZone')))]",
+      "properties": {
+        "hardwareProfile": {
+          "vmSize": "[parameters('vmSize')]"
+        },
+        "securityProfile": {
+          "securityType": "TrustedLaunch",
+          "uefiSettings": {
+            "secureBootEnabled": true,
+            "vTpmEnabled": true
+          }
+        },
+        "storageProfile": {
+          "diskControllerType": "[if(variables('isV6'), 'NVMe', null())]",
+          "imageReference": {
+            "publisher": "Canonical",
+            "offer": "ubuntu-24_04-lts",
+            "sku": "server",
+            "version": "latest"
+          },
+          "osDisk": {
+            "createOption": "FromImage",
+            "deleteOption": "Delete",
+            "managedDisk": {
+              "storageAccountType": "Standard_LRS"
+            }
+          }
+        },
+        "osProfile": {
+          "computerName": "[variables('vms')[copyIndex()].name]",
+          "adminUsername": "[parameters('adminUsername')]",
+          "customData": "[variables('$fxv#0')]",
+          "linuxConfiguration": {
+            "disablePasswordAuthentication": true,
+            "ssh": {
+              "publicKeys": [
+                {
+                  "path": "[format('/home/{0}/.ssh/authorized_keys', parameters('adminUsername'))]",
+                  "keyData": "[parameters('adminPublicKey')]"
+                }
+              ]
+            }
+          }
+        },
+        "networkProfile": {
+          "networkInterfaces": [
+            {
+              "id": "[resourceId('Microsoft.Network/networkInterfaces', format('nic-{0}', variables('vms')[copyIndex()].name))]",
+              "properties": {
+                "deleteOption": "Delete"
+              }
+            }
+          ]
+        },
+        "diagnosticsProfile": {
+          "bootDiagnostics": {
+            "enabled": true
+          }
+        }
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/networkInterfaces', format('nic-{0}', variables('vms')[copyIndex()].name))]"
+      ]
+    },
+    {
+      "copy": {
+        "name": "shutdown",
+        "count": "[length(variables('vms'))]"
+      },
+      "type": "Microsoft.DevTestLab/schedules",
+      "apiVersion": "2018-09-15",
+      "name": "[format('shutdown-computevm-{0}', variables('vms')[copyIndex()].name)]",
+      "location": "[parameters('location')]",
+      "tags": "[parameters('tags')]",
+      "properties": {
+        "status": "Enabled",
+        "taskType": "ComputeVmShutdownTask",
+        "dailyRecurrence": {
+          "time": "[parameters('shutdownTime')]"
+        },
+        "timeZoneId": "[parameters('timeZoneId')]",
+        "targetResourceId": "[resourceId('Microsoft.Compute/virtualMachines', variables('vms')[copyIndex()].name)]",
+        "notificationSettings": {
+          "status": "Disabled"
+        }
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Compute/virtualMachines', variables('vms')[copyIndex()].name)]"
+      ]
+    },
+    {
+      "type": "Microsoft.Network/publicIPAddresses",
+      "apiVersion": "2024-05-01",
+      "name": "pip-appgw",
+      "location": "[parameters('location')]",
+      "tags": "[parameters('tags')]",
+      "sku": {
+        "name": "Standard"
+      },
+      "zones": [
+        "1",
+        "2",
+        "3"
+      ],
+      "properties": {
+        "publicIPAllocationMethod": "Static"
+      }
+    },
+    {
+      "type": "Microsoft.Network/applicationGateways",
+      "apiVersion": "2024-05-01",
+      "name": "[variables('agwName')]",
+      "location": "[parameters('location')]",
+      "tags": "[parameters('tags')]",
+      "zones": [
+        "1",
+        "2",
+        "3"
+      ],
+      "properties": {
+        "sku": {
+          "name": "WAF_v2",
+          "tier": "WAF_v2"
+        },
+        "autoscaleConfiguration": {
+          "minCapacity": 0,
+          "maxCapacity": 2
+        },
+        "firewallPolicy": {
+          "id": "[resourceId('Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolicies', 'wafp-p14')]"
+        },
+        "gatewayIPConfigurations": [
+          {
+            "name": "appGatewayIpConfig",
+            "properties": {
+              "subnet": {
+                "id": "[variables('appGwSubnetId')]"
+              }
+            }
+          }
+        ],
+        "frontendIPConfigurations": [
+          {
+            "name": "appGwPublicFrontendIpIPv4",
+            "properties": {
+              "publicIPAddress": {
+                "id": "[resourceId('Microsoft.Network/publicIPAddresses', 'pip-appgw')]"
+              }
+            }
+          }
+        ],
+        "frontendPorts": [
+          {
+            "name": "port_80",
+            "properties": {
+              "port": 80
+            }
+          }
+        ],
+        "backendAddressPools": [
+          {
+            "name": "pool-images",
+            "properties": {
+              "backendAddresses": [
+                {
+                  "ipAddress": "10.14.1.4"
+                }
+              ]
+            }
+          },
+          {
+            "name": "pool-api",
+            "properties": {
+              "backendAddresses": [
+                {
+                  "ipAddress": "10.14.1.5"
+                }
+              ]
+            }
+          }
+        ],
+        "backendHttpSettingsCollection": [
+          {
+            "name": "bs-http",
+            "properties": {
+              "port": 80,
+              "protocol": "Http",
+              "cookieBasedAffinity": "Disabled",
+              "requestTimeout": 20,
+              "pickHostNameFromBackendAddress": false
+            }
+          }
+        ],
+        "httpListeners": [
+          {
+            "name": "listener-http",
+            "properties": {
+              "frontendIPConfiguration": {
+                "id": "[format('{0}/frontendIPConfigurations/appGwPublicFrontendIpIPv4', variables('agwId'))]"
+              },
+              "frontendPort": {
+                "id": "[format('{0}/frontendPorts/port_80', variables('agwId'))]"
+              },
+              "protocol": "Http"
+            }
+          }
+        ],
+        "urlPathMaps": [
+          {
+            "name": "rule-http",
+            "properties": {
+              "defaultBackendAddressPool": {
+                "id": "[format('{0}/backendAddressPools/pool-images', variables('agwId'))]"
+              },
+              "defaultBackendHttpSettings": {
+                "id": "[format('{0}/backendHttpSettingsCollection/bs-http', variables('agwId'))]"
+              },
+              "pathRules": [
+                {
+                  "name": "target-images",
+                  "properties": {
+                    "paths": [
+                      "/images/*"
+                    ],
+                    "backendAddressPool": {
+                      "id": "[format('{0}/backendAddressPools/pool-images', variables('agwId'))]"
+                    },
+                    "backendHttpSettings": {
+                      "id": "[format('{0}/backendHttpSettingsCollection/bs-http', variables('agwId'))]"
+                    }
+                  }
+                },
+                {
+                  "name": "target-api",
+                  "properties": {
+                    "paths": [
+                      "/api/*"
+                    ],
+                    "backendAddressPool": {
+                      "id": "[format('{0}/backendAddressPools/pool-api', variables('agwId'))]"
+                    },
+                    "backendHttpSettings": {
+                      "id": "[format('{0}/backendHttpSettingsCollection/bs-http', variables('agwId'))]"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "requestRoutingRules": [
+          {
+            "name": "rule-http",
+            "properties": {
+              "ruleType": "PathBasedRouting",
+              "priority": 100,
+              "httpListener": {
+                "id": "[format('{0}/httpListeners/listener-http', variables('agwId'))]"
+              },
+              "urlPathMap": {
+                "id": "[format('{0}/urlPathMaps/rule-http', variables('agwId'))]"
+              }
+            }
+          }
+        ]
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/publicIPAddresses', 'pip-appgw')]",
+        "[resourceId('Microsoft.Network/virtualNetworks', 'vnet-p14')]",
+        "[resourceId('Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolicies', 'wafp-p14')]"
+      ]
+    }
+  ],
+  "outputs": {
+    "gatewayPublicIp": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.Network/publicIPAddresses', 'pip-appgw'), '2024-05-01').ipAddress]"
+    },
+    "testUrls": {
+      "type": "array",
+      "value": [
+        "[format('http://{0}/', reference(resourceId('Microsoft.Network/publicIPAddresses', 'pip-appgw'), '2024-05-01').ipAddress)]",
+        "[format('http://{0}/images/', reference(resourceId('Microsoft.Network/publicIPAddresses', 'pip-appgw'), '2024-05-01').ipAddress)]",
+        "[format('http://{0}/api/', reference(resourceId('Microsoft.Network/publicIPAddresses', 'pip-appgw'), '2024-05-01').ipAddress)]"
+      ]
+    }
+  }
+}
