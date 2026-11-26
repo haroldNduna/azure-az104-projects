@@ -38,7 +38,7 @@ Projects are numbered in the order they are built. From Project 04 onwards they 
 | 11 | [Storage Security](./project%2011%20-%20Storage%20Security/) | ⭐⭐⭐ | Implement and manage storage | 1.0, 3.0, 4.0 | ⏳ Planned |
 | 12 | [VM Backup & Restore](./project%2012%20-%20VM%20Backup%20%26%20Restore/) | ⭐⭐⭐⭐ | Monitor and maintain Azure resources | 3.0, 4.0 | ⏳ Planned |
 | 13 | [Azure Monitor & Log Analytics](./project%2013%20-%20Azure%20Monitor%20%26%20Log%20Analytics/) | ⭐⭐⭐⭐⭐ | Monitor and maintain Azure resources | 4.0 | ⏳ Planned |
-| 14 | [Application Gateway with WAF](./project%2014%20-%20Application%20Gateway%20with%20WAF/) *(optional)* | ⭐⭐⭐⭐⭐ | Implement and manage virtual networking | 3.0, 4.0 | ⏳ Planned |
+| 14 | [Application Gateway with WAF](./project%2014%20-%20Application%20Gateway%20with%20WAF/) | ⭐⭐⭐⭐⭐ | Implement and manage virtual networking | 3.0, 4.0 | ✅ Complete |
 | 15 | [Capstone: Secure Web App on Hub-Spoke](./project%2015%20-%20Capstone%20Secure%20Web%20App%20on%20Hub-Spoke/) | ⭐⭐⭐⭐⭐ | All domains | 2.0, 3.0, 4.0, 5.0 | ⏳ Planned |
 
 ### What Each Project Covers (04 onwards)
@@ -55,7 +55,7 @@ Projects are numbered in the order they are built. From Project 04 onwards they 
 | 11 | **Storage Security** | **Lifecycle management** rules (Hot → Cool → Archive); **user delegation SAS**; Azure Files; **private endpoint** with private DNS | Data protection, encryption in transit, least-privilege access tokens, data lifecycle |
 | 12 | **VM Backup & Restore** | Recovery Services vault; backup policy; on-demand backup; **file-level and full VM restore**; soft delete; Site Recovery concepts | Availability, RPO/RTO, business continuity, ransomware resilience |
 | 13 | **Azure Monitor & Log Analytics** | Log Analytics workspace; **diagnostic settings**; metric and log **alerts** with action groups; **saved KQL queries**; Activity Log auditing; IP flow verify | Monitoring, auditing, log aggregation, incident detection and response |
-| 14 | **Application Gateway with WAF** *(optional)* | Layer 7 load balancing; path-based routing; **Web Application Firewall** in prevention mode. Kept short because App Gateway is expensive on a free trial. | Web application security, OWASP protection, defense in depth |
+| 14 | **Application Gateway with WAF** | **Application Gateway WAF_v2** (Layer 7) with autoscaling and zone redundancy; **path-based routing** (`/images/*` and `/api/*` to different VMs); **WAF policy** with managed rules and a **custom rule** (User-Agent); SQL injection and XSS blocked with 403; **Detection vs Prevention** compared. Built last and deleted first, because App Gateway is the most expensive service in the series. | Web application security, injection attacks, IDS vs IPS, defense in depth, least privilege |
 | 15 | **Capstone: Secure Web App on Hub-Spoke** | End-to-end build: a web app behind a load balancer on the hub-spoke network, with NSGs/ASGs, Bastion, private DNS, monitoring and backup. README with diagram and design choices. | All of the above, combined in one secure architecture |
 
 
