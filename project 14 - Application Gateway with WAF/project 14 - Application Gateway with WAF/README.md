@@ -318,6 +318,6 @@ Each folder is numbered in the order the steps were done. Subscription IDs, tena
 - **Blur identifiers before publishing, not after.** The gateway's public IP showed up in more places than expected: browser address bars, tab titles, curl commands and the portal Overview pages. I went back and blurred it, along with the subscription ID (which also hides inside resource IDs: `/subscriptions/<id>/...`). `test-waf.sh` now masks the IP in `test-results.txt` automatically.
 - **The CLI uses default names** (`rule1`, `appGatewayBackendPool`…). Every change to a gateway is a full update that takes minutes, so the script keeps the defaults rather than renaming them.
 
-## Next Project
+### Next Project
 
-**Project 15 – Capstone: Secure Web App on Hub-Spoke:** combine the hub-spoke network, NSGs/ASGs, Bastion, a load balancer, private DNS, monitoring and backup in one secure architecture.
+**Project 09 – Identity & Governance:** Entra ID users and groups (assigned and dynamic), a custom RBAC role, management groups, Azure Policy (deny and audit), resource locks and a budget with alerts.
