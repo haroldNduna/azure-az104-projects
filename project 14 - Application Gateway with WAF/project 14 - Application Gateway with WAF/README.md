@@ -320,4 +320,4 @@ Each folder is numbered in the order the steps were done. Subscription IDs, tena
 
 ### Next Project
 
-**Project 09 – Identity & Governance:** Entra ID users and groups (assigned and dynamic), a custom RBAC role, management groups, Azure Policy (deny and audit), resource locks and a budget with alerts.
+**Project 08 – **Azure DNS (Private & Public Zones)** | Private DNS zone linked to the hub and spokes with **auto-registration**; public zone records (A, CNAME, TXT) | Name resolution integrity, internal vs external zones, DNS as a security control
