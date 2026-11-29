@@ -1,0 +1,90 @@
+================ PRE-CHECK ================
+   Public zone: haroldnduna-az104lab.com   Azure name server: ns1-05.azure-dns.com.
+
+================ TESTS 1-4 - Public zone ================
+   www   A     via ns1-05.azure-dns.com. : 203.0.113.10
+   app   CNAME via ns1-05.azure-dns.com. : www.haroldnduna-az104lab.com
+   @     TXT   via ns1-05.azure-dns.com. : az104-project08-verification
+   www   A     via your normal resolver : NXDOMAIN  (not delegated)
+
+================ TESTS 5-7 - BEFORE linking vnet-spoke1 ================
+   vm-hub record in az104.internal : 10.0.1.4 (auto-registered)
+   vm-spoke1: resolvectl query vm-hub.az104.internal
+     vm-hub.az104.internal: Name 'vm-hub.az104.internal' not found
+   -> NOT RESOLVED
+   vm-spoke1: ping 10.0.1.4 -> 0% packet loss
+
+================ TEST 8 - Link vnet-spoke1 with auto-registration ================
+>> link-spoke1 created - waiting for vm-spoke1 to register...
+   vm-spoke1 record in az104.internal : 10.10.1.4
+
+================ TESTS 9-11 - AFTER linking vnet-spoke1 ================
+   vm-spoke1: resolvectl query vm-hub.az104.internal
+     vm-hub.az104.internal: 10.0.1.4                             -- link: eth0
+     
+     -- Information acquired via protocol DNS in 4.5ms.
+     -- Data is authenticated: no; Data was acquired via local or encrypted transport: no
+     -- Data from: network
+   -> 10.0.1.4
+   vm-spoke1: ping vm-hub.az104.internal -> 0% packet loss
+   vm-hub: resolvectl query vm-spoke1.az104.internal
+     vm-spoke1.az104.internal: 10.10.1.4                         -- link: eth0
+     
+     -- Information acquired via protocol DNS in 5.7ms.
+     -- Data is authenticated: no; Data was acquired via local or encrypted transport: no
+     -- Data from: network
+   -> 10.10.1.4
+
+================ TESTS 12-13 - Manual records ================
+>> Added web CNAME vm-hub.az104.internal and db A 10.20.1.10
+   vm-spoke1: resolvectl query web.az104.internal
+     web.az104.internal: 10.0.1.4                                -- link: eth0
+                         (vm-hub.az104.internal)
+     
+     -- Information acquired via protocol DNS in 17.9ms.
+     -- Data is authenticated: no; Data was acquired via local or encrypted transport: no
+     -- Data from: cache network
+   -> 10.0.1.4
+   vm-spoke1: resolvectl query db.az104.internal
+     db.az104.internal: 10.20.1.10                               -- link: eth0
+     
+     -- Information acquired via protocol DNS in 5.3ms.
+     -- Data is authenticated: no; Data was acquired via local or encrypted transport: no
+     -- Data from: network
+   -> 10.20.1.10
+
+>> Private zone records now:
+Name       Type                                     AutoRegistered
+---------  ---------------------------------------  ----------------
+db         A      False
+vm-hub     A      True
+vm-spoke1  A      True
+web        CNAME  False
+
+>> Private zone links now:
+Link         AutoRegistration    State
+-----------  ------------------  ---------
+link-hub     True                Completed
+link-spoke1  True                Completed
+link-spoke2  False               Completed
+
+============================================================ SUMMARY ============================================================
+Test                                     Expected                     Actual                       Result
+1 Public A www                           203.0.113.10                 203.0.113.10                 PASS
+2 Public CNAME app                       www.haroldnduna-az104lab.com www.haroldnduna-az104lab.com PASS
+3 Public TXT @                           az104-project08-verification az104-project08-verification PASS
+4 Public lookup, normal resolver         NXDOMAIN                     NXDOMAIN                     PASS
+5 Auto-registration vm-hub               10.0.1.4                     10.0.1.4                     PASS
+6 BEFORE link: spoke1 -> vm-hub          NOT RESOLVED                 NOT RESOLVED                 PASS
+7 BEFORE link: ping 10.0.1.4 by IP       0% packet loss               0% packet loss               PASS
+8 Auto-registration vm-spoke1            10.10.1.4                    10.10.1.4                    PASS
+9 AFTER link: spoke1 -> vm-hub           10.0.1.4                     10.0.1.4                     PASS
+10 AFTER link: ping vm-hub by name       0% packet loss               0% packet loss               PASS
+11 hub -> vm-spoke1                      10.10.1.4                    10.10.1.4                    PASS
+12 Manual CNAME web -> vm-hub            10.0.1.4                     10.0.1.4                     PASS
+13 Manual A db                           10.20.1.10                   10.20.1.10                   PASS
+
+Passed 13 of 13.
+Results saved to test-results.txt (subscription ID masked).
+
+COST: The VMs are charging by the hour - run ./cleanup.sh when your screenshots are done.

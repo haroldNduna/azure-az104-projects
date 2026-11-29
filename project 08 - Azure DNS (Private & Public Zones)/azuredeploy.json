@@ -1,0 +1,480 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "_generator": {
+      "name": "bicep",
+      "version": "0.49.2.45890",
+      "templateHash": "11687375002858192432"
+    }
+  },
+  "parameters": {
+    "location": {
+      "type": "string",
+      "defaultValue": "[resourceGroup().location]",
+      "metadata": {
+        "description": "Azure region for VNets, NSG and VMs (DNS zones are always global)."
+      }
+    },
+    "publicZoneName": {
+      "type": "string",
+      "defaultValue": "haroldnduna-az104lab.com",
+      "metadata": {
+        "description": "Public zone - a made-up domain you do NOT own."
+      }
+    },
+    "privateZoneName": {
+      "type": "string",
+      "defaultValue": "az104.internal",
+      "metadata": {
+        "description": "Private zone name."
+      }
+    },
+    "deployVms": {
+      "type": "bool",
+      "defaultValue": true,
+      "metadata": {
+        "description": "Deploy the two test VMs (charged by the hour)."
+      }
+    },
+    "vmSize": {
+      "type": "string",
+      "defaultValue": "Standard_D2s_v3",
+      "metadata": {
+        "description": "VM size for both VMs."
+      }
+    },
+    "vmZone": {
+      "type": "string",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Availability zone for the VMs (\"\" = no zone). Some sizes in East US 2 need a zone."
+      }
+    },
+    "adminUsername": {
+      "type": "string",
+      "defaultValue": "azureuser",
+      "metadata": {
+        "description": "Admin username."
+      }
+    },
+    "adminPublicKey": {
+      "type": "securestring",
+      "metadata": {
+        "description": "SSH public key (contents of ~/.ssh/id_rsa.pub)."
+      }
+    },
+    "shutdownTime": {
+      "type": "string",
+      "defaultValue": "2200",
+      "metadata": {
+        "description": "Daily auto-shutdown time (24h)."
+      }
+    },
+    "timeZoneId": {
+      "type": "string",
+      "defaultValue": "Central European Standard Time",
+      "metadata": {
+        "description": "Time zone for auto-shutdown."
+      }
+    },
+    "tags": {
+      "type": "object",
+      "defaultValue": {
+        "Environment": "Lab",
+        "CostCenter": "IT-Services",
+        "Owner": "Harold Nduna",
+        "Project": "AZ104-Project08"
+      },
+      "metadata": {
+        "description": "Tags applied to every resource."
+      }
+    }
+  },
+  "variables": {
+    "isV6": "[endsWith(parameters('vmSize'), '_v6')]",
+    "vnets": [
+      {
+        "name": "vnet-hub",
+        "space": "10.0.0.0/16",
+        "subnet": "snet-shared",
+        "prefix": "10.0.1.0/24",
+        "link": "link-hub",
+        "register": true
+      },
+      {
+        "name": "vnet-spoke1",
+        "space": "10.10.0.0/16",
+        "subnet": "snet-workload",
+        "prefix": "10.10.1.0/24",
+        "link": "link-spoke1",
+        "register": true
+      },
+      {
+        "name": "vnet-spoke2",
+        "space": "10.20.0.0/16",
+        "subnet": "snet-workload",
+        "prefix": "10.20.1.0/24",
+        "link": "link-spoke2",
+        "register": false
+      }
+    ],
+    "vms": [
+      {
+        "name": "vm-hub",
+        "vnet": 0,
+        "ip": "10.0.1.4"
+      },
+      {
+        "name": "vm-spoke1",
+        "vnet": 1,
+        "ip": "10.10.1.4"
+      }
+    ]
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Network/networkSecurityGroups",
+      "apiVersion": "2024-05-01",
+      "name": "nsg-p08",
+      "location": "[parameters('location')]",
+      "tags": "[parameters('tags')]",
+      "properties": {
+        "securityRules": []
+      }
+    },
+    {
+      "copy": {
+        "name": "vnet",
+        "count": "[length(variables('vnets'))]"
+      },
+      "type": "Microsoft.Network/virtualNetworks",
+      "apiVersion": "2024-05-01",
+      "name": "[variables('vnets')[copyIndex()].name]",
+      "location": "[parameters('location')]",
+      "tags": "[parameters('tags')]",
+      "properties": {
+        "addressSpace": {
+          "addressPrefixes": [
+            "[variables('vnets')[copyIndex()].space]"
+          ]
+        },
+        "subnets": [
+          {
+            "name": "[variables('vnets')[copyIndex()].subnet]",
+            "properties": {
+              "addressPrefix": "[variables('vnets')[copyIndex()].prefix]",
+              "networkSecurityGroup": {
+                "id": "[resourceId('Microsoft.Network/networkSecurityGroups', 'nsg-p08')]"
+              }
+            }
+          }
+        ]
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/networkSecurityGroups', 'nsg-p08')]"
+      ]
+    },
+    {
+      "copy": {
+        "name": "hubToSpoke",
+        "count": "[length(range(1, 2))]"
+      },
+      "type": "Microsoft.Network/virtualNetworks/virtualNetworkPeerings",
+      "apiVersion": "2024-05-01",
+      "name": "[format('{0}/{1}', variables('vnets')[0].name, format('peer-hub-to-spoke{0}', range(1, 2)[copyIndex()]))]",
+      "properties": {
+        "remoteVirtualNetwork": {
+          "id": "[resourceId('Microsoft.Network/virtualNetworks', variables('vnets')[range(1, 2)[copyIndex()]].name)]"
+        },
+        "allowVirtualNetworkAccess": true,
+        "allowForwardedTraffic": false,
+        "allowGatewayTransit": false,
+        "useRemoteGateways": false
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/virtualNetworks', variables('vnets')[0].name)]",
+        "[resourceId('Microsoft.Network/virtualNetworks', variables('vnets')[range(1, 2)[copyIndex()]].name)]"
+      ]
+    },
+    {
+      "copy": {
+        "name": "spokeToHub",
+        "count": "[length(range(1, 2))]"
+      },
+      "type": "Microsoft.Network/virtualNetworks/virtualNetworkPeerings",
+      "apiVersion": "2024-05-01",
+      "name": "[format('{0}/{1}', variables('vnets')[range(1, 2)[copyIndex()]].name, format('peer-spoke{0}-to-hub', range(1, 2)[copyIndex()]))]",
+      "properties": {
+        "remoteVirtualNetwork": {
+          "id": "[resourceId('Microsoft.Network/virtualNetworks', variables('vnets')[0].name)]"
+        },
+        "allowVirtualNetworkAccess": true,
+        "allowForwardedTraffic": false,
+        "allowGatewayTransit": false,
+        "useRemoteGateways": false
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/virtualNetworks', variables('vnets')[0].name)]",
+        "[resourceId('Microsoft.Network/virtualNetworks', variables('vnets')[range(1, 2)[copyIndex()]].name)]"
+      ]
+    },
+    {
+      "type": "Microsoft.Network/dnsZones",
+      "apiVersion": "2018-05-01",
+      "name": "[parameters('publicZoneName')]",
+      "location": "global",
+      "tags": "[parameters('tags')]"
+    },
+    {
+      "type": "Microsoft.Network/dnsZones/A",
+      "apiVersion": "2018-05-01",
+      "name": "[format('{0}/{1}', parameters('publicZoneName'), 'www')]",
+      "properties": {
+        "TTL": 3600,
+        "ARecords": [
+          {
+            "ipv4Address": "203.0.113.10"
+          }
+        ]
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/dnsZones', parameters('publicZoneName'))]"
+      ]
+    },
+    {
+      "type": "Microsoft.Network/dnsZones/CNAME",
+      "apiVersion": "2018-05-01",
+      "name": "[format('{0}/{1}', parameters('publicZoneName'), 'app')]",
+      "properties": {
+        "TTL": 3600,
+        "CNAMERecord": {
+          "cname": "[format('www.{0}', parameters('publicZoneName'))]"
+        }
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/dnsZones', parameters('publicZoneName'))]"
+      ]
+    },
+    {
+      "type": "Microsoft.Network/dnsZones/TXT",
+      "apiVersion": "2018-05-01",
+      "name": "[format('{0}/{1}', parameters('publicZoneName'), '@')]",
+      "properties": {
+        "TTL": 3600,
+        "TXTRecords": [
+          {
+            "value": [
+              "az104-project08-verification"
+            ]
+          }
+        ]
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/dnsZones', parameters('publicZoneName'))]"
+      ]
+    },
+    {
+      "type": "Microsoft.Network/privateDnsZones",
+      "apiVersion": "2024-06-01",
+      "name": "[parameters('privateZoneName')]",
+      "location": "global",
+      "tags": "[parameters('tags')]"
+    },
+    {
+      "copy": {
+        "name": "links",
+        "count": "[length(variables('vnets'))]"
+      },
+      "type": "Microsoft.Network/privateDnsZones/virtualNetworkLinks",
+      "apiVersion": "2024-06-01",
+      "name": "[format('{0}/{1}', parameters('privateZoneName'), variables('vnets')[copyIndex()].link)]",
+      "location": "global",
+      "tags": "[parameters('tags')]",
+      "properties": {
+        "virtualNetwork": {
+          "id": "[resourceId('Microsoft.Network/virtualNetworks', variables('vnets')[copyIndex()].name)]"
+        },
+        "registrationEnabled": "[variables('vnets')[copyIndex()].register]"
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/privateDnsZones', parameters('privateZoneName'))]",
+        "[resourceId('Microsoft.Network/virtualNetworks', variables('vnets')[copyIndex()].name)]"
+      ]
+    },
+    {
+      "type": "Microsoft.Network/privateDnsZones/CNAME",
+      "apiVersion": "2024-06-01",
+      "name": "[format('{0}/{1}', parameters('privateZoneName'), 'web')]",
+      "properties": {
+        "ttl": 3600,
+        "cnameRecord": {
+          "cname": "[format('vm-hub.{0}', parameters('privateZoneName'))]"
+        }
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/privateDnsZones', parameters('privateZoneName'))]"
+      ]
+    },
+    {
+      "type": "Microsoft.Network/privateDnsZones/A",
+      "apiVersion": "2024-06-01",
+      "name": "[format('{0}/{1}', parameters('privateZoneName'), 'db')]",
+      "properties": {
+        "ttl": 3600,
+        "aRecords": [
+          {
+            "ipv4Address": "10.20.1.10"
+          }
+        ]
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/privateDnsZones', parameters('privateZoneName'))]"
+      ]
+    },
+    {
+      "copy": {
+        "name": "nics",
+        "count": "[length(variables('vms'))]"
+      },
+      "condition": "[parameters('deployVms')]",
+      "type": "Microsoft.Network/networkInterfaces",
+      "apiVersion": "2024-05-01",
+      "name": "[format('nic-{0}', variables('vms')[copyIndex()].name)]",
+      "location": "[parameters('location')]",
+      "tags": "[parameters('tags')]",
+      "properties": {
+        "ipConfigurations": [
+          {
+            "name": "ipconfig1",
+            "properties": {
+              "privateIPAllocationMethod": "Static",
+              "privateIPAddress": "[variables('vms')[copyIndex()].ip]",
+              "subnet": {
+                "id": "[reference(resourceId('Microsoft.Network/virtualNetworks', variables('vnets')[variables('vms')[copyIndex()].vnet].name), '2024-05-01').subnets[0].id]"
+              }
+            }
+          }
+        ]
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/virtualNetworks', variables('vnets')[variables('vms')[copyIndex()].vnet].name)]"
+      ]
+    },
+    {
+      "copy": {
+        "name": "virtualMachines",
+        "count": "[length(variables('vms'))]"
+      },
+      "condition": "[parameters('deployVms')]",
+      "type": "Microsoft.Compute/virtualMachines",
+      "apiVersion": "2024-07-01",
+      "name": "[variables('vms')[copyIndex()].name]",
+      "location": "[parameters('location')]",
+      "tags": "[parameters('tags')]",
+      "zones": "[if(empty(parameters('vmZone')), null(), createArray(parameters('vmZone')))]",
+      "properties": {
+        "hardwareProfile": {
+          "vmSize": "[parameters('vmSize')]"
+        },
+        "securityProfile": {
+          "securityType": "TrustedLaunch",
+          "uefiSettings": {
+            "secureBootEnabled": true,
+            "vTpmEnabled": true
+          }
+        },
+        "storageProfile": {
+          "diskControllerType": "[if(variables('isV6'), 'NVMe', null())]",
+          "imageReference": {
+            "publisher": "Canonical",
+            "offer": "ubuntu-24_04-lts",
+            "sku": "server",
+            "version": "latest"
+          },
+          "osDisk": {
+            "createOption": "FromImage",
+            "deleteOption": "Delete",
+            "managedDisk": {
+              "storageAccountType": "StandardSSD_LRS"
+            }
+          }
+        },
+        "osProfile": {
+          "computerName": "[variables('vms')[copyIndex()].name]",
+          "adminUsername": "[parameters('adminUsername')]",
+          "linuxConfiguration": {
+            "disablePasswordAuthentication": true,
+            "ssh": {
+              "publicKeys": [
+                {
+                  "path": "[format('/home/{0}/.ssh/authorized_keys', parameters('adminUsername'))]",
+                  "keyData": "[parameters('adminPublicKey')]"
+                }
+              ]
+            }
+          }
+        },
+        "networkProfile": {
+          "networkInterfaces": [
+            {
+              "id": "[resourceId('Microsoft.Network/networkInterfaces', format('nic-{0}', variables('vms')[copyIndex()].name))]",
+              "properties": {
+                "deleteOption": "Delete"
+              }
+            }
+          ]
+        },
+        "diagnosticsProfile": {
+          "bootDiagnostics": {
+            "enabled": true
+          }
+        }
+      },
+      "dependsOn": [
+        "links",
+        "[resourceId('Microsoft.Network/networkInterfaces', format('nic-{0}', variables('vms')[copyIndex()].name))]"
+      ]
+    },
+    {
+      "copy": {
+        "name": "shutdown",
+        "count": "[length(variables('vms'))]"
+      },
+      "condition": "[parameters('deployVms')]",
+      "type": "Microsoft.DevTestLab/schedules",
+      "apiVersion": "2018-09-15",
+      "name": "[format('shutdown-computevm-{0}', variables('vms')[copyIndex()].name)]",
+      "location": "[parameters('location')]",
+      "tags": "[parameters('tags')]",
+      "properties": {
+        "status": "Enabled",
+        "taskType": "ComputeVmShutdownTask",
+        "dailyRecurrence": {
+          "time": "[parameters('shutdownTime')]"
+        },
+        "timeZoneId": "[parameters('timeZoneId')]",
+        "targetResourceId": "[resourceId('Microsoft.Compute/virtualMachines', variables('vms')[copyIndex()].name)]",
+        "notificationSettings": {
+          "status": "Disabled"
+        }
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Compute/virtualMachines', variables('vms')[copyIndex()].name)]"
+      ]
+    }
+  ],
+  "outputs": {
+    "publicNameServers": {
+      "type": "array",
+      "value": "[reference(resourceId('Microsoft.Network/dnsZones', parameters('publicZoneName')), '2018-05-01').nameServers]"
+    },
+    "testCommands": {
+      "type": "array",
+      "value": [
+        "[format('nslookup www.{0} {1}', parameters('publicZoneName'), reference(resourceId('Microsoft.Network/dnsZones', parameters('publicZoneName')), '2018-05-01').nameServers[0])]",
+        "[format('az vm run-command invoke -g {0} -n vm-spoke1 --command-id RunShellScript --scripts \"resolvectl query vm-hub.{1}\"', resourceGroup().name, parameters('privateZoneName'))]"
+      ]
+    }
+  }
+}
