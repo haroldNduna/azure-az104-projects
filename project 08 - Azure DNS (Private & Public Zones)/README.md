@@ -55,7 +55,7 @@ Public zone haroldnduna-az104lab.com (global)         Private zone az104.interna
 
 ## Architecture
 
-![Architecture diagram](architecture-diagram.png)
+![Architecture diagram](project%208%20-%20Azure%20DNS%20%28Private%20%26%20Public%20Zones%29.png)
 
 | Component | Name | Details |
 |---|---|---|
