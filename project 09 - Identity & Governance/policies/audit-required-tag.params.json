@@ -1,0 +1,22 @@
+{
+  "tagName": {
+    "type": "String",
+    "metadata": {
+      "displayName": "Tag name",
+      "description": "Name of the tag every resource should have, for example Environment"
+    }
+  },
+  "effect": {
+    "type": "String",
+    "allowedValues": [
+      "Audit",
+      "Deny",
+      "Disabled"
+    ],
+    "defaultValue": "Audit",
+    "metadata": {
+      "displayName": "Effect",
+      "description": "Audit reports missing tags (detective). Deny blocks them (preventive)."
+    }
+  }
+}
