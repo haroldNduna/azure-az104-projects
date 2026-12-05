@@ -34,7 +34,7 @@ Projects are numbered in the order they are built. From Project 04 onwards they 
 | 07 | [Hub-Spoke Peering, Route Table & Bastion](./project%2007%20-%20Hub-Spoke%20Peering%2C%20Route%20Table%20%26%20Bastion/) | ⭐⭐⭐⭐ | Implement and manage virtual networking | 2.0, 3.0 | ✅ Complete |
 | 08 | [Azure DNS (Private & Public Zones)](./project%2008%20-%20Azure%20DNS%20%28Private%20%26%20Public%20Zones%29/) | ⭐⭐⭐⭐ | Implement and manage virtual networking | 3.0, 4.0 | ✅ Complete |
 | 09 | [Identity & Governance](./project%2009%20-%20Identity%20%26%20Governance/) | ⭐⭐⭐⭐⭐ | Manage Azure identities and governance | 4.0, 5.0 | ✅ Complete |
-| 10 | Scale Sets, App Service & Container Apps | ⭐⭐⭐⭐ | Deploy and manage compute resources | 3.0 | ⏳ Planned |
+| 10 | Scale Sets, App Service & Container Apps | ⭐⭐⭐⭐ | Deploy and manage compute resources | 3.0 | ✅ Complete |
 | 11 | Storage Security | ⭐⭐⭐ | Implement and manage storage | 1.0, 3.0, 4.0 | ⏳ Planned |
 | 12 | VM Backup & Restore | ⭐⭐⭐⭐ | Monitor and maintain Azure resources | 3.0, 4.0 | ⏳ Planned |
 | 13 | Azure Monitor & Log Analytics | ⭐⭐⭐⭐⭐ | Monitor and maintain Azure resources | 4.0 | ⏳ Planned |
