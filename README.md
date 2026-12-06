@@ -35,7 +35,7 @@ Projects are numbered in the order they are built. From Project 04 onwards they 
 | 08 | [Azure DNS (Private & Public Zones)](./project%2008%20-%20Azure%20DNS%20%28Private%20%26%20Public%20Zones%29/) | ⭐⭐⭐⭐ | Implement and manage virtual networking | 3.0, 4.0 | ✅ Complete |
 | 09 | [Identity & Governance](./project%2009%20-%20Identity%20%26%20Governance/) | ⭐⭐⭐⭐⭐ | Manage Azure identities and governance | 4.0, 5.0 | ✅ Complete |
 | 10 | [Scale Sets, App Service & Container Apps](./project%2010%20-%20Scale%20Sets%2C%20App%20Service%20%26%20Container%20Apps/) | ⭐⭐⭐⭐ | Deploy and manage compute resources | 3.0 | ✅ Complete |
-| 11 | Storage Security | ⭐⭐⭐ | Implement and manage storage | 1.0, 3.0, 4.0 | ⏳ Planned |
+| 11 | [Storage Security](./project%2011%20-%20Storage%20Security/) | ⭐⭐⭐ | Implement and manage storage | 1.0, 3.0, 4.0 | ✅ Complete |
 | 12 | VM Backup & Restore | ⭐⭐⭐⭐ | Monitor and maintain Azure resources | 3.0, 4.0 | ⏳ Planned |
 | 13 | Azure Monitor & Log Analytics | ⭐⭐⭐⭐⭐ | Monitor and maintain Azure resources | 4.0 | ⏳ Planned |
 | 14 | [Application Gateway with WAF](./project%2014%20-%20Application%20Gateway%20with%20WAF/) | ⭐⭐⭐⭐⭐ | Implement and manage virtual networking | 3.0, 4.0 | ✅ Complete |
