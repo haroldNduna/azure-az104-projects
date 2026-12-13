@@ -1,0 +1,67 @@
+================ PRE-CHECK ================
+   vm-p12 running, latest restore point: 968262177421900
+
+================ TESTS 1-8 - Vault, policy and protection ================
+   Storage redundancy        : LocallyRedundant
+   Soft delete               : Enabled
+   Policy pol-p12-enhanced : type V2, snapshots 2 days, daily retention 7 days
+   vm-p12 security type     : TrustedLaunch   (Trusted Launch needs the Enhanced policy)
+   Protection state          : Protected   health: Passed
+   Time                          Consistency           Tier
+   ----------------------------  --------------------  ---------
+   2026-12-13T15:19:56.0130536Z  FileSystemConsistent  InstantRP
+
+================ TESTS 9-13 - File-level restore (recovery script) ================
+   rm -rf ~/data on vm-p12  ->  DATA=deleted
+>> Downloading the recovery script (az backup restore files mount-rp)...
+   Script: none   password: <masked>
+>> Unmounting the restore point (az backup restore files unmount-rp)...
+   Restore point connection: unmounted   (script removed from the VM)
+
+================ TESTS 14-17 - Restore a new VM from the backup (15-40 min) ================
+>> Restore VM -> vm-p12-restored in vnet-p12/snet-vm (staging: stp12stg2361)
+   job da6d18bb-f246-4562-9b01-744efc53b944 - waiting...
+   Restore job: Completed
+   Name             PrivateIP    PublicIP    State
+   ---------------  -----------  ----------  ----------
+   vm-p12           10.50.1.4                VM running
+   vm-p12-restored  10.50.1.5                VM running
+>> Checking the data on vm-p12-restored (Run command)...
+     -rw-r--r-- 1 azureuser azureuser 44 Dec 13 15:15 payroll.csv
+     -rw-r--r-- 1 azureuser azureuser 50 Dec 13 15:15 project-notes.txt
+     /home/azureuser/data/payroll.csv: OK
+     /home/azureuser/data/project-notes.txt: OK
+
+================ TESTS 18-19 - Soft delete ================
+   a backup job is still running (Transfer data to vault)... 1 min   a backup job is still running (Transfer data to vault)... 2 min   a backup job is still running (Transfer data to vault)... 3 min   a backup job is still running (Transfer data to vault)... 4 min   a backup job is still running (Transfer data to vault)... 5 min   a backup job is still running (Transfer data to vault)... 6 min   a backup job is still running (Transfer data to vault)... 7 min   a backup job is still running (Transfer data to vault)... 8 min   a backup job is still running (Transfer data to vault)... 9 min   a backup job is still running (Transfer data to vault)... 10 min   a backup job is still running (Transfer data to vault)... 11 min   a backup job is still running (Transfer data to vault)... 12 min   a backup job is still running (Transfer data to vault)... 13 min   a backup job is still running (Transfer data to vault)... 14 min   a backup job is still running (Transfer data to vault)... 15 min   a backup job is still running (Transfer data to vault)... 16 min   a backup job is still running (Transfer data to vault)... 17 min   a backup job is still running (Transfer data to vault)... 18 min   a backup job is still running (Transfer data to vault)... 19 min   a backup job is still running (Transfer data to vault)... 20 min   a backup job is still running (Transfer data to vault)... 21 min   a backup job is still running (Transfer data to vault)... 22 min   a backup job is still running (Transfer data to vault)... 23 min   a backup job is still running (Transfer data to vault)... 24 min   a backup job is still running (Transfer data to vault)... 25 min   a backup job is still running (Transfer data to vault)... 26 min   a backup job is still running (Transfer data to vault)... 27 min   a backup job is still running (Transfer data to vault)... 28 min   a backup job is still running (Transfer data to vault)... 29 min   a backup job is still running (Transfer data to vault)... 30 min   a backup job is still running (Transfer data to vault)... 31 min   a backup job is still running (Transfer data to vault)... 32 min   a backup job is still running (Transfer data to vault)... 33 min   a backup job is still running (Transfer data to vault)... 34 min   a backup job is still running (Transfer data to vault)... 35 min   a backup job is still running (Transfer data to vault)... 36 min   a backup job is still running (Transfer data to vault)... 37 min   a backup job is still running (Transfer data to vault)... 38 min   a backup job is still running (Transfer data to vault)... 39 min   a backup job is still running (Transfer data to vault)... 40 min   a backup job is still running (Transfer data to vault)... 41 min   a backup job is still running (Transfer data to vault)... 42 min   a backup job is still running (Transfer data to vault)... 43 min   a backup job is still running (Transfer data to vault)... 44 min   a backup job is still running (Transfer data to vault)... 45 min   a backup job is still running (Transfer data to vault)... 46 min   a backup job is still running (Transfer data to vault)... 47 min   a backup job is still running (Transfer data to vault)... 48 min   a backup job is still running (Transfer data to vault)... 49 min   a backup job is still running (Transfer data to vault)... 50 min   a backup job is still running (Transfer data to vault)... 51 min   a backup job is still running (Transfer data to vault)... 52 min   a backup job is still running (Transfer data to vault)... 53 min   a backup job is still running (Transfer data to vault)... 54 min   a backup job is still running (Transfer data to vault)... 55 min   a backup job is still running (Transfer data to vault)... 56 min   a backup job is still running (Transfer data to vault)... 57 min   a backup job is still running (Transfer data to vault)... 58 min   a backup job is still running (Transfer data to vault)... 59 min   a backup job is still running (Transfer data to vault)... 60 min   a backup job is still running (Transfer data to vault)... 61 min   a backup job is still running (Transfer data to vault)... 62 min   a backup job is still running (Transfer data to vault)... 63 min   a backup job is still running (Transfer data to vault)... 64 min   a backup job is still running (Transfer data to vault)... 65 min   a backup job is still running (Transfer data to vault)... 66 min   a backup job is still running (Transfer data to vault)... 67 min   a backup job is still running (Transfer data to vault)... 68 min   a backup job is still running (Transfer data to vault)... 69 min   a backup job is still running (Transfer data to vault)... 70 min   a backup job is still running (Transfer data to vault)... 71 min   a backup job is still running (Transfer data to vault)... 72 min   a backup job is still running (Transfer data to vault)... 73 min   a backup job is still running (Transfer data to vault)... 74 min   a backup job is still running (Transfer data to vault)... 75 min   a backup job is still running (Transfer data to vault)... 76 min   a backup job is still running (Transfer data to vault)... 77 min   a backup job is still running (Transfer data to vault)... 78 min   a backup job is still running (Transfer data to vault)... 79 min   a backup job is still running (Transfer data to vault)... 80 min   a backup job is still running (Transfer data to vault)... 81 min   a backup job is still running (Transfer data to vault)... 82 min   a backup job is still running (Transfer data to vault)... 83 min   a backup job is still running (Transfer data to vault)... 84 min   a backup job is still running (Transfer data to vault)... 85 min   a backup job is still running (Transfer data to vault)... 86 min   a backup job is still running (Transfer data to vault)... 87 min   a backup job is still running (Transfer data to vault)... 88 min   a backup job is still running (Transfer data to vault)... 89 min   a backup job is still running (Transfer data to vault)... 90 min
+>> Stop backup + delete backup data...
+   State: ProtectionStopped   soft deleted: true   purge after: 
+>> Undelete...
+   State after undelete: ProtectionStopped   (restore points kept, no new backups)
+
+======================================================= SUMMARY =======================================================
+Test                                   Expected               Actual                 Result
+1 Vault storage redundancy             LocallyRedundant       LocallyRedundant       PASS
+2 Vault soft delete                    Enabled                Enabled                PASS
+3 Backup policy type                   V2                     V2                     PASS
+4 Snapshot retention (days)            2                      2                      PASS
+5 Daily retention (days)               7                      7                      PASS
+6 VM security type                     TrustedLaunch          TrustedLaunch          PASS
+7 VM protection state                  Protected              Protected              PASS
+8 Restore points                       1 or more              1                      PASS
+9 Simulated data loss                  deleted                deleted                PASS
+10 Recovery script downloaded          downloaded             missing                CHECK
+11 Script mounts restore point         mounted                failed                 CHECK
+12 Files copied back, SHA-256          2/2 OK                 0/2 OK                 CHECK
+13 Unmount the restore point           unmounted              unmounted              PASS
+14 Restore VM job                      Completed              Completed              PASS
+15 Restored VM private IP              10.50.1.x              10.50.1.5              PASS
+16 Restored VM public IP               none                   none                   PASS
+17 Restored VM data, SHA-256           2/2 OK                 2/2 OK                 PASS
+18 Delete backup data                  soft deleted           soft deleted           PASS
+19 Undelete                            ProtectionStopped      ProtectionStopped      PASS
+
+Passed 16 of 19.
+Results saved to test-results.txt (subscription ID and recovery password masked).
+
+COST: vm-p12 and vm-p12-restored (~$0.10/hour each) are charging - run ./cleanup.sh now.

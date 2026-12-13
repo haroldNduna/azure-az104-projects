@@ -1,0 +1,25 @@
+{
+  "properties": {
+    "backupManagementType": "AzureIaasVM",
+    "policyType": "V2",
+    "instantRpRetentionRangeInDays": 2,
+    "instantRPDetails": {
+      "azureBackupRGNamePrefix": "rg-az104-p12c-rp"
+    },
+    "schedulePolicy": {
+      "schedulePolicyType": "SimpleSchedulePolicyV2",
+      "scheduleRunFrequency": "Daily",
+      "dailySchedule": {
+        "scheduleRunTimes": ["2026-01-01T22:00:00Z"]
+      }
+    },
+    "retentionPolicy": {
+      "retentionPolicyType": "LongTermRetentionPolicy",
+      "dailySchedule": {
+        "retentionTimes": ["2026-01-01T22:00:00Z"],
+        "retentionDuration": { "count": 7, "durationType": "Days" }
+      }
+    },
+    "timeZone": "UTC"
+  }
+}
